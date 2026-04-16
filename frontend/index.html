@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+    <title>Student CRUD App</title>
+
+```
+<!-- Bootstrap -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+```
+
+</head>
+
+<body class="container mt-4">
+
+<h2 class="text-center mb-4">Student Management System</h2>
+
+<div class="row">
+
+<!-- LEFT SIDE -->
+
+<div class="col-md-6">
+
+```
+<!-- ADD -->
+<div class="card p-3 mb-3">
+    <h5>Add Student</h5>
+    <input class="form-control mb-2" id="name" placeholder="Name">
+    <input class="form-control mb-2" id="email" placeholder="Email">
+    <input class="form-control mb-2" id="password" placeholder="Password">
+    <button class="btn btn-primary" onclick="addStudent()">Add</button>
+</div>
+
+<!-- UPDATE -->
+<div class="card p-3 mb-3">
+    <h5>Update Student</h5>
+    <input class="form-control mb-2" id="u_roll" placeholder="Roll">
+    <input class="form-control mb-2" id="u_name" placeholder="Name">
+    <input class="form-control mb-2" id="u_email" placeholder="Email">
+    <input class="form-control mb-2" id="u_password" placeholder="Password">
+    <button class="btn btn-warning" onclick="updateStudent()">Update</button>
+</div>
+
+<!-- DELETE -->
+<div class="card p-3 mb-3">
+    <h5>Delete Student</h5>
+    <input class="form-control mb-2" id="d_roll" placeholder="Roll">
+    <button class="btn btn-danger" onclick="deleteStudent()">Delete</button>
+</div>
+
+<!-- LOGIN -->
+<div class="card p-3 mb-3">
+    <h5>Login</h5>
+    <input class="form-control mb-2" id="loginEmail" placeholder="Email">
+    <input class="form-control mb-2" id="loginPassword" placeholder="Password">
+    <button class="btn btn-dark" onclick="login()">Login</button>
+    <p id="loginMsg" class="mt-2 text-success"></p>
+</div>
+```
+
+</div>
+
+<!-- RIGHT SIDE -->
+
+<div class="col-md-6">
+
+```
+<!-- VIEW ALL -->
+<div class="card p-3 mb-3">
+    <h5>All Students</h5>
+    <button class="btn btn-success mb-2" onclick="getStudents()">Load</button>
+    <ul id="list" class="list-group"></ul>
+</div>
+
+<!-- SEARCH BY ID -->
+<div class="card p-3">
+    <h5>Search Student By Roll</h5>
+    <input class="form-control mb-2" id="searchRoll" placeholder="Enter Roll">
+    <button class="btn btn-info" onclick="getById()">Search</button>
+    <p id="searchResult"></p>
+</div>
+```
+
+</div>
+
+</div>
+
+<script>
+
+// ADD
+function addStudent() {
+    const data = {
+        name: name.value,
+        email: email.value,
+        password: password.value
+    };
+
+    fetch("http://localhost:8080/students/addstu", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(() => {
+        alert("Student Added");
+        getStudents();
+    });
+}
+
+// GET ALL
+function getStudents() {
+    fetch("http://localhost:8080/students/allstu")
+    .then(res => res.json())
+    .then(data => {
+        list.innerHTML = "";
+
+        data.forEach(s => {
+            list.innerHTML += `
+            <li class="list-group-item d-flex justify-content-between">
+                ${s.roll} - ${s.name} - ${s.email}
+                <div>
+                    <button class="btn btn-sm btn-info" onclick="fillUpdate(${s.roll}, '${s.name}', '${s.email}', '${s.password}')">Edit</button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteById(${s.roll})">Delete</button>
+                </div>
+            </li>`;
+        });
+    });
+}
+
+// GET BY ID
+function getById() {
+    const roll = searchRoll.value;
+
+    fetch(`http://localhost:8080/students/id/${roll}`)
+    .then(res => res.json())
+    .then(data => {
+        searchResult.innerText = "Name: " + data.name + " | Email: " + data.email;
+    })
+    .catch(() => searchResult.innerText = "Student Not Found");
+}
+
+// FILL UPDATE
+function fillUpdate(r, n, e, p) {
+    u_roll.value = r;
+    u_name.value = n;
+    u_email.value = e;
+    u_password.value = p;
+}
+
+// UPDATE
+function updateStudent() {
+    const data = {
+        roll: u_roll.value,
+        name: u_name.value,
+        email: u_email.value,
+        password: u_password.value
+    };
+
+    fetch("http://localhost:8080/students/stuupdate", {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(() => {
+        alert("Updated Successfully");
+        getStudents();
+    });
+}
+
+// DELETE (input)
+function deleteStudent() {
+    fetch(`http://localhost:8080/students/studel/id/${d_roll.value}`, {
+        method: "DELETE"
+    })
+    .then(() => {
+        alert("Deleted");
+        getStudents();
+    });
+}
+
+// DELETE (button)
+function deleteById(id) {
+    fetch(`http://localhost:8080/students/studel/id/${id}`, {
+        method: "DELETE"
+    })
+    .then(() => {
+        alert("Deleted");
+        getStudents();
+    });
+}
+
+// LOGIN
+function login() {
+    const data = {
+        email: loginEmail.value,
+        password: loginPassword.value
+    };
+
+    fetch("http://localhost:8080/students/login", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(res => {
+        loginMsg.innerText = res.message;
+    });
+}
+
+</script>
+
+</body>
+</html>
